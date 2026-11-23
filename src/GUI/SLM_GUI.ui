@@ -22,7 +22,6 @@
      <height>800</height>
     </rect>
    </property>
-    <bool>true</bool>
   </widget>
   <widget class="QLabel" name="label">
    <property name="geometry">

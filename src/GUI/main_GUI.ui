@@ -349,7 +349,7 @@ p, li { white-space: pre-wrap; }
       <item>
        <widget class="QTabWidget" name="tabWidget">
         <property name="currentIndex">
-         <number>6</number>
+         <number>0</number>
         </property>
         <widget class="QWidget" name="spectro_tab">
          <attribute name="title">
@@ -357,108 +357,157 @@ p, li { white-space: pre-wrap; }
          </attribute>
         </widget>
         <widget class="QWidget" name="SLM_tab">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="minimumSize">
+          <size>
+           <width>979</width>
+           <height>794</height>
+          </size>
+         </property>
          <attribute name="title">
           <string>SLM View</string>
          </attribute>
-         <widget class="GraphicsLayoutWidget" name="slm_display" native="true">
+         <widget class="QWidget" name="verticalLayoutWidget">
           <property name="geometry">
            <rect>
             <x>10</x>
-            <y>10</y>
-            <width>960</width>
-            <height>600</height>
+            <y>0</y>
+            <width>951</width>
+            <height>791</height>
            </rect>
           </property>
-         </widget>
-         <widget class="QPushButton" name="SLM_close_image">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>650</y>
-            <width>221</width>
-            <height>27</height>
-           </rect>
-          </property>
-          <property name="text">
-           <string>Close image</string>
-          </property>
-         </widget>
-         <widget class="QPushButton" name="SLM_test_image_button">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>620</y>
-            <width>221</width>
-            <height>27</height>
-           </rect>
-          </property>
-          <property name="text">
-           <string>Test image</string>
-          </property>
-         </widget>
-         <widget class="QLabel" name="SLM_grating_period_label">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>690</y>
-            <width>121</width>
-            <height>19</height>
-           </rect>
-          </property>
-          <property name="text">
-           <string>Grating period (px) :</string>
-          </property>
-         </widget>
-         <widget class="QDoubleSpinBox" name="SLM_grating_period_value">
-          <property name="geometry">
-           <rect>
-            <x>130</x>
-            <y>690</y>
-            <width>101</width>
-            <height>21</height>
-           </rect>
-          </property>
-          <property name="styleSheet">
-           <string notr="true">background-color: rgb(255, 255, 255);</string>
-          </property>
-          <property name="suffix">
-           <string/>
-          </property>
-          <property name="decimals">
-           <number>0</number>
-          </property>
-          <property name="maximum">
-           <double>10000.000000000000000</double>
-          </property>
-          <property name="value">
-           <double>15.000000000000000</double>
-          </property>
-         </widget>
-         <widget class="QPushButton" name="SLM_make_stripes_button">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>720</y>
-            <width>221</width>
-            <height>27</height>
-           </rect>
-          </property>
-          <property name="text">
-           <string>Make stripes</string>
-          </property>
-         </widget>
-         <widget class="QPushButton" name="SLM_make_grating_button">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>750</y>
-            <width>221</width>
-            <height>27</height>
-           </rect>
-          </property>
-          <property name="text">
-           <string>Make grating</string>
-          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_4">
+           <property name="sizeConstraint">
+            <enum>QLayout::SetMinAndMaxSize</enum>
+           </property>
+           <item>
+            <widget class="GraphicsLayoutWidget" name="slm_display" native="true">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="groupBox_5">
+             <property name="enabled">
+              <bool>true</bool>
+             </property>
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>250</width>
+               <height>200</height>
+              </size>
+             </property>
+             <property name="title">
+              <string>SLM controls</string>
+             </property>
+             <widget class="QPushButton" name="SLM_test_image_button">
+              <property name="geometry">
+               <rect>
+                <x>20</x>
+                <y>20</y>
+                <width>221</width>
+                <height>27</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string>Test image</string>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="SLM_close_image">
+              <property name="geometry">
+               <rect>
+                <x>20</x>
+                <y>50</y>
+                <width>221</width>
+                <height>27</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string>Close image</string>
+              </property>
+             </widget>
+             <widget class="QLabel" name="SLM_grating_period_label">
+              <property name="geometry">
+               <rect>
+                <x>20</x>
+                <y>90</y>
+                <width>121</width>
+                <height>19</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string>Grating period (px) :</string>
+              </property>
+             </widget>
+             <widget class="QDoubleSpinBox" name="SLM_grating_period_value">
+              <property name="geometry">
+               <rect>
+                <x>130</x>
+                <y>90</y>
+                <width>101</width>
+                <height>21</height>
+               </rect>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">background-color: rgb(255, 255, 255);</string>
+              </property>
+              <property name="suffix">
+               <string/>
+              </property>
+              <property name="decimals">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <double>10000.000000000000000</double>
+              </property>
+              <property name="value">
+               <double>15.000000000000000</double>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="SLM_make_stripes_button">
+              <property name="geometry">
+               <rect>
+                <x>20</x>
+                <y>120</y>
+                <width>221</width>
+                <height>27</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string>Make stripes</string>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="SLM_make_grating_button">
+              <property name="geometry">
+               <rect>
+                <x>20</x>
+                <y>150</y>
+                <width>221</width>
+                <height>27</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string>Make grating</string>
+              </property>
+             </widget>
+            </widget>
+           </item>
+          </layout>
          </widget>
         </widget>
         <widget class="QWidget" name="tab_3">

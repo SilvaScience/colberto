@@ -261,6 +261,14 @@ def load_instruments():
         logger.warning(f'Pixis failed: {e}')
 
     try:
+        from drivers.Avantes import Avantes
+        avantes = Avantes()
+        spectrometers['Avantes'] = avantes
+        logger.info('%s Avantes connected' % datetime.datetime.now())
+    except Exception as e:
+        logger.warning(f'Avantes failed: {e}')
+
+    try:
         from drivers.OceanSpectrometer import OceanSpectrometer
         ocean = OceanSpectrometer()
         ocean.start()

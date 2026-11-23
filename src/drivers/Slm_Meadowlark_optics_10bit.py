@@ -144,8 +144,8 @@ class SLM(QtCore.QThread):
         self.blink_dll.GetSLMFound.restype = ctypes.c_int # New version of Get_SLMFound
         #self.blink_dll.Get_COMFound.restype = ctypes.c_int # Absent of the new dll file
 
-        self.secondary_monitor = self.find_monitor("DISPLAY2")
-        self.slm_monitor = self.find_monitor("DISPLAY3")
+        #self.secondary_monitor = self.find_monitor("DISPLAY2") # adapted by DT on 2026-11-23
+        self.slm_monitor = self.find_monitor("DISPLAY2") # adapted by DT on 2026-11-23
 
     def create_sdk(self):
         """Loads the DLLs and creates the window in the off-screen required to send the image to the SLM """
@@ -190,11 +190,11 @@ class SLM(QtCore.QThread):
         #    print(f"  Resolution: {m.width}x{m.height}")
 
         # Print the phase on the secondary monitor
-        m = self.secondary_monitor
-        cv2.namedWindow("SECONDARY", cv2.WINDOW_NORMAL)
-        cv2.moveWindow("SECONDARY", m.x, m.y)
-        cv2.setWindowProperty("SECONDARY", cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
-        cv2.imshow("SECONDARY", image_bgra)
+        #m = self.secondary_monitor
+        #cv2.namedWindow("SECONDARY", cv2.WINDOW_NORMAL)
+        #cv2.moveWindow("SECONDARY", m.x, m.y)
+        #cv2.setWindowProperty("SECONDARY", cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
+        #cv2.imshow("SECONDARY", image_bgra)
 
         # Print the phase on the SLM
         m = self.slm_monitor

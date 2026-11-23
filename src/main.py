@@ -66,6 +66,15 @@ class MainInterface(QtWidgets.QMainWindow):
         self.tabWidget.setUsesScrollButtons(True)
         self.tabWidget.setElideMode(QtCore.Qt.ElideRight)
 
+        # identify tabs for breakout windows
+        self.tab_widget = self.findChild(QtWidgets.QTabWidget, "tabWidget")
+        self._tab_metadata = {}
+        self._floating_windows = {}
+
+        tab_bar = self.tab_widget.tabBar()
+        tab_bar.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        tab_bar.customContextMenuRequested.connect(self._show_tab_menu)
+
         self.devices, self.spectrometers = load_instruments()
 
         # find items to complement in GUI
@@ -743,6 +752,56 @@ class MainInterface(QtWidgets.QMainWindow):
             logger.info('%s Kinetic Interval: %s'%(datetime.datetime.now(),str(self.kinetic_interval)))
         except:
             logger.warning('%s Lecture of kinetic interval failed'%datetime.datetime.now())
+
+    def _show_tab_menu(self, position):
+        # Create tab menau for detach option
+        tab_bar = self.tab_widget.tabBar()
+        index = tab_bar.tabAt(position)
+        if index < 0:
+            return
+
+        menu = QtWidgets.QMenu(self)
+        detach_action = menu.addAction("Move to new window")
+        if menu.exec_(tab_bar.mapToGlobal(position)) == detach_action:
+            self._detach_tab(index)
+
+    def _detach_tab(self, index):
+        # detach tab into a new window
+        page = self.tab_widget.widget(index)
+        title = self.tab_widget.tabText(index)
+        icon = self.tab_widget.tabIcon(index)
+        tooltip = self.tab_widget.tabToolTip(index)
+
+        self._tab_metadata[page] = {
+            "index": index,
+            "title": title,
+            "icon": icon,
+            "tooltip": tooltip,
+        }
+
+        self.tab_widget.removeTab(index)
+        page.setParent(None)  # Detach it from the tab widget's internal stack.
+
+        window = DetachedTabWindow(title, page, self._restore_tab)
+        window.setStyleSheet(self.styleSheet())
+        self._floating_windows[page] = window
+        window.resize(800, 600)
+        page.show()
+        window.show()
+
+    def _restore_tab(self, page):
+        # restore tab to main frame if detached tab is clsed
+        metadata = self._tab_metadata.pop(page, None)
+        if metadata is None:
+            return
+
+        index = min(metadata["index"], self.tab_widget.count())
+        index = self.tab_widget.insertTab(
+            index, page, metadata["icon"], metadata["title"]
+        )
+        self.tab_widget.setTabToolTip(index, metadata["tooltip"])
+        self.tab_widget.setCurrentWidget(page)
+        self._floating_windows.pop(page, None)
 
     ##### Measurements #####
 
@@ -1666,6 +1725,21 @@ class UpdateWorker(QtCore.QThread):
                         self.updated_param[param] = self.devices[devices].parameter_dict[param]
                 self.new_parameter.emit(self.updated_param)
             time.sleep(self.update_interval)
+
+class DetachedTabWindow(QtWidgets.QMainWindow):
+    # Class to initiate a detached tab
+
+    def __init__(self, title, page, restore_callback):
+        super().__init__()
+        self.setWindowTitle(title)
+        self.setCentralWidget(page)
+        self._restore_callback = restore_callback
+
+    def closeEvent(self, event):
+        page = self.takeCentralWidget()
+        if page is not None:
+            self._restore_callback(page)
+        event.accept()
 
 """ Every fixed pixel width/height in this app's widgets (spin boxes, panels, splitter sizes)
 was chosen assuming Qt renders logical pixels 1:1 with the display. Without HiDPI awareness,
