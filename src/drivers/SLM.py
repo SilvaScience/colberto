@@ -178,6 +178,11 @@ class Slm(QtCore.QThread):
 
 
     def load_LUT(self, LUT_path=None):
+        """
+            Loads the LUT file into the SLM.
+            input:
+             -LUT_path (str, default None): The path to the LUT file. If none is provided, a file dialog opens to allow the user to pick one.
+        """
         if LUT_path is None:
             LUT_path = filedialog.askopenfilename(
                 title="Select a file",
@@ -188,9 +193,13 @@ class Slm(QtCore.QThread):
         return LUT_path
 
     def set_phaseShown(self, phaseShown):
+        """
+            Method to handle the signal from the SLM worker when the phase image is shown.
+            input:
+             - phaseShown (bool): True is the phase is shown on the SLM
+        """
         self.phaseShown = phaseShown
         self.ready.emit(self.phaseShown)
-        logger.info("SLM interface phaseShown is %s"%str(self.phaseShown))
     
     def check_phaseShown(self):
         if self.phaseShown == True:
@@ -258,7 +267,6 @@ class SLMWorker(QtCore.QThread):
             # IMPORTANT: These lines only need to be run once to store the LUT to nonvolatile memory. If you want to change the LUT file, it's preferable to use the BlinkHDMI software directly. 
             self.load_lut(self.lut_File)
             logger.info('%s SLM Worker initialization success.'%datetime.datetime.now())
-            print('SLM conneted')
         except Exception as e:
             # En cas d'erreur, émettre un signal
             logger.error('%s SLM initialization failed at worker startup. Error type %s'%(datetime.datetime.now(),str(e)))
@@ -354,7 +362,6 @@ class SLMWorker(QtCore.QThread):
 
     def set_phaseShown(self, phaseShown):
         self.phaseShown = phaseShown
-        logger.info("Worker phaseShown is %s"%str(self.phaseShown))
         self.ready.emit(phaseShown)
     
     def close(self):

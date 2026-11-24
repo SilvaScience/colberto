@@ -426,7 +426,7 @@ class MainInterface(QtWidgets.QMainWindow):
         self.DataHandling.sendBeams.connect(self.PulseCharacterization.update_beam_names)
         #Beam Explorer related
         self.beam_explorer.beams_changed.connect(self.DataHandling.set_multiple_beams)
-        self.beam_explorer.phase_image.connect(self.devices['SLM'].write_image)
+        self.beam_explorer.phase_image.connect(lambda x:self.devices['SLM'].write_image(x,wait=False))
         self.show_beam_explorer_pushbutton.clicked.connect(self.show_beam_explorer)
         self.devices['SLM'].write_image(test_image, wait=False)
         # Save/load calibration
