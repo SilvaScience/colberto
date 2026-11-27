@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1313</width>
-    <height>942</height>
+    <height>943</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -3312,8 +3312,14 @@ Start:Stepnumber:Stop  Start:Stepnum...
     <addaction name="separator"/>
     <addaction name="menuDisplay_mode"/>
    </widget>
+   <widget class="QMenu" name="menu_device_settings">
+    <property name="title">
+     <string>Device settings</string>
+    </property>
+   </widget>
    <addaction name="menuFile"/>
    <addaction name="menuTransmission"/>
+   <addaction name="menu_device_settings"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionMeasure_absorption">

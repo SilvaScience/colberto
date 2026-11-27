@@ -297,5 +297,24 @@ def load_instruments():
     # Only store *object* in devices
     devices['spectrometer'] = default_spec
 
+    # -------------------------------------------------------------------------
+    # Initialize Auxiliary devices
+    # -------------------------------------------------------------------------
+    try:
+        from drivers.Arduino import Arduino
+        Arduino = Arduino(port='COM13')
+        devices['Arduino'] = Arduino
+        logger.info('%s Arduino connected' % datetime.datetime.now())
+    except Exception as e:
+        logger.warning(f'Demo failed: {e}')
+
+    try:
+        from drivers.ThorlabsPM100D import ThorlabsPM100D
+        ThorlabsPM100D = ThorlabsPM100D()
+        devices['Powermeter'] = ThorlabsPM100D
+        logger.info('%s Powermeter connected' % datetime.datetime.now())
+    except Exception as e:
+        logger.warning(f'Demo failed: {e}')
+
     # Return both — object dicts only
     return devices, spectrometers

@@ -145,7 +145,7 @@ class SLM(QtCore.QThread):
         #self.blink_dll.Get_COMFound.restype = ctypes.c_int # Absent of the new dll file
 
         #self.secondary_monitor = self.find_monitor("DISPLAY2") # adapted by DT on 2026-11-23
-        self.slm_monitor = self.find_monitor("DISPLAY2") # adapted by DT on 2026-11-23
+        self.slm_monitor = self.find_monitor("DISPLAY2") # adapted by DT on 2026-11-25
 
     def create_sdk(self):
         """Loads the DLLs and creates the window in the off-screen required to send the image to the SLM """

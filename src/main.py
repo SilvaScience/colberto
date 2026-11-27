@@ -255,6 +255,32 @@ class MainInterface(QtWidgets.QMainWindow):
         # create parameter array for easy access
         # self.create_parameter_array()
 
+        # construct device settings menu
+        self.device_settings_menu = dict()
+        self.device_setting_functions = dict()
+        for device in self.devices.keys():
+            qmenu = QtWidgets.QMenu(device)
+            self.menu_device_settings.addMenu(qmenu)
+            self.device_settings_menu[device] = qmenu
+            if hasattr(self.devices[device], "device_setting_function"):
+                for function in self.devices[device].device_setting_function.keys():
+                    button_type = self.devices[device].device_setting_function[function][0]
+                    if button_type == 'Action':
+                        button = QtWidgets.QAction(function)
+                        qmenu.addAction(button)
+                        button.triggered.connect(self.devices[device].device_setting_function[function][1])
+                        self.device_setting_functions[function] = button
+                    elif button_type == 'Checkbox':
+                        button = QtWidgets.QAction(function)
+                        button.setCheckable(True)
+                        button.setChecked(False)
+                        qmenu.addAction(button)
+                        self.device_setting_functions[function] = button
+                        self.device_setting_functions[function].toggled.connect(partial(self.devices[device].device_setting_function[function][1], self.device_setting_functions[function].isChecked()))
+                        # ATTENTION the toggle of checkboxes currently dont work properly.
+                    else:
+                        raise NotImplementedError
+
         # add items to GUI
         self.SpectrometerPlot = SpectrometerPlot()
         self.ParameterPlot = ParameterPlot(self.parameter_dic)
