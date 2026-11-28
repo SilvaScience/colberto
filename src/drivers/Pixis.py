@@ -93,6 +93,7 @@ class Pixis(QtCore.QThread):
         self.roi_y0=self.worker.roi_y0
         self.roi_height=self.worker.roi_height
         self.roi_binning=self.worker.roi_binning
+        self.sensor_height = int(self.hardware_params.get('sensor_height', 256))
 
 
     def set_parameter(self, parameter, value):
