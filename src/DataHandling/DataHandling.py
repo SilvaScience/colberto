@@ -284,9 +284,11 @@ class DataHandling(QtCore.QThread):
             return
         with h5py.File(self.temp_filename, 'a') as hf:
             hf.attrs["comments"] = comments
-            if len(self.calibration) > 0 :
-                for k in self.calibration.keys():
-                    hf.attrs[k] = self.calibration[k]
+            #if len(self.calibration) > 0 :
+            #    calibration_dict = self.calibration_to_dict(self.calibration) # changes DT 2026-11-29, to be discussed
+            #    hf.attrs["calibration"] = calibration_dict # changes DT 2026-11-29, to be discussed
+                #for k in self.calibration.keys():          # original
+                #    hf.attrs[k] = self.calibration[k]      # original
 
 
         ty_res = time.localtime(time.time())
@@ -359,7 +361,7 @@ class DataHandling(QtCore.QThread):
         # not used currently, to be implemented to continue aborted measurements/ after software crash
         pass
 
-    def calibration_to_dict(calib_dict):
+    def calibration_to_dict(self,calib_dict):
         """
             Convert calibration dict to HDF5-safe dict.
             - Polynomials are converted to {'_type': 'Polynomial', 'coef': [...]}
@@ -372,7 +374,7 @@ class DataHandling(QtCore.QThread):
             elif isinstance(v, (int, float, str, bool)):
                 safe_dict[k] = v
             elif isinstance(v, dict):
-                safe_dict[k] = DataHandling.calibration_to_dict(v)  # recurse
+                safe_dict[k] = self.calibration_to_dict(v)  # recurse
             elif isinstance(v, P):  # Polynomial
                 safe_dict[k] = {
                     "_type": "Polynomial",
@@ -384,7 +386,7 @@ class DataHandling(QtCore.QThread):
                 safe_dict[k] = str(v)
         return safe_dict
 
-    def dict_to_calibration(saved_dict):
+    def dict_to_calibration(self,saved_dict):
         """
             Convert HDF5-loaded calibration dict back to proper types.
             - Polynomials are reconstructed with coef, domain, window
@@ -399,7 +401,7 @@ class DataHandling(QtCore.QThread):
                     window=v["window"]
                 )
             elif isinstance(v, dict):
-                restored[k] = DataHandling.dict_to_calibration(v)
+                restored[k] = self.dict_to_calibration(v)
             else:
                 restored[k] = v
         return restored

@@ -244,7 +244,7 @@ class SLMWorker(QtCore.QThread):
             # IMPORTANT: These lines only need to be run once to store the LUT to nonvolatile memory. If you want to change the LUT file, it's preferable to use the BlinkHDMI software directly. 
             self.load_lut(self.lut_File)
             logger.info('%s SLM Worker initialization success.'%datetime.datetime.now())
-            print('SLM conneted')
+            print('SLM connected')
         except Exception as e:
             # En cas d'erreur, émettre un signal
             logger.error('%s SLM initialization failed at worker startup. Error type %s'%(datetime.datetime.now(),str(e)))

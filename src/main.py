@@ -30,7 +30,7 @@ from GUI.SLMDisplay import SLMDisplay
 from GUI.CameraDisplay import CameraDisplay
 from GUI.AcquisitionSettings import AcquisitionSettings
 from DataHandling.DataHandling import DataHandling
-from measurements.MeasurementClasses import AcquireMeasurement,RunMeasurement,BackgroundMeasurement, ViewMeasurement
+from measurements.MeasurementClasses import AcquireMeasurement,RunMeasurement,BackgroundMeasurement, ViewMeasurement, DelayStageMeasurement, TimeDependentMeasurement
 from measurements.MDCSClasses import AcquireLO, BoxcarGeometry, PhaseCycling, PhaseScan
 from measurements.CalibrationClasses import VerticalBeamCalibrationMeasurement, SpectralBeamCalibrationMeasurement, FitSpectralBeamCalibration, AcquireBackground, ChirpCalibrationMeasurement, FitTemporalBeamCalibration, DelayCalibrationMeasurement
 from measurements.Calibration_Classes import Measure_LUT_PhasetoGreyscale,Generate_LUT_PhasetoGreyscale
@@ -467,6 +467,10 @@ class MainInterface(QtWidgets.QMainWindow):
         # Save/load calibration
         self.save_calibration_pushbutton.clicked.connect(lambda: self.save_calibration(filename_prefix="Filename", use_prompt=True, save_dir=None))
         self.load_calibration_pushbutton.clicked.connect(self.load_calibration)
+        # Auxiliary measurement connections
+        self.delay_stage_scan_run_pushButton.clicked.connect(self.delay_stage_measurement)
+        self.timedep_run_pushButton.clicked.connect(self.time_dependent_measurement)
+
         # run some functions once to define default values
         self.change_filename()
 
@@ -866,6 +870,18 @@ class MainInterface(QtWidgets.QMainWindow):
             self.measurement_busy = True
             self.DataHandling.clear_data()
             self.measurement = RunMeasurement(self.devices, self.parameter)
+            self.measurement.sendProgress.connect(self.set_progress)
+            self.measurement.sendSpectrum.connect(self.DataHandling.concatenate_data)
+            self.measurement.start()
+        else:
+            logger.info('%s Measurement not started, devices are busy'%datetime.datetime.now())
+
+    def time_dependent_measurement(self):
+        # take time dependent measurement as defined in autmoation GUI section
+        if not self.measurement_busy:
+            self.measurement_busy = True
+            self.DataHandling.clear_data()
+            self.measurement = TimeDependentMeasurement(self.devices, self.parameter,self.timedep_lineEdit.text())
             self.measurement.sendProgress.connect(self.set_progress)
             self.measurement.sendSpectrum.connect(self.DataHandling.concatenate_data)
             self.measurement.start()
@@ -1475,6 +1491,21 @@ class MainInterface(QtWidgets.QMainWindow):
             logger.info('%s Measurement not started, devices are busy' % datetime.datetime.now())
             #print('Measurement not started, devices are busy')
 
+    def delay_stage_measurement(self):
+        # performs 2D scan by moving the any selected translation stage
+        if not self.measurement_busy:
+            self.measurement_busy = True
+            self.DataHandling.clear_data()
+            self.measurement = DelayStageMeasurement(self.devices, self.delay_stage_scan_lineEdit.text(),
+                               self.delay_stage_axis_spinBox.value())
+            self.measurement.sendProgress.connect(self.set_progress)
+            self.measurement.sendSpectrum.connect(self.DataHandling.concatenate_data)
+            self.measurement.sendParameter.connect(self.change_parameter)
+            self.measurement.start()
+        else:
+            logger.info('%s Measurement not started, devices are busy' % datetime.datetime.now())
+
+
     def Load_LUT_PhasetoGrayscale(self):
         '''
                     Ask the user which LUT file to load. 
@@ -1520,7 +1551,7 @@ class MainInterface(QtWidgets.QMainWindow):
         beam_dicts = {name: Beam.beam_to_dict(beam) for name, beam in self.DataHandling.beams.items()}
 
         # Convert calibration data to safe dict
-        calibration_dict = DataHandling.calibration_to_dict(self.DataHandling.calibration)
+        calibration_dict = self.DataHandling.calibration_to_dict(self.DataHandling.calibration)
 
         data_to_save = {
             "beams": beam_dicts,
@@ -1567,7 +1598,7 @@ class MainInterface(QtWidgets.QMainWindow):
 
         # Load calibration
         calibration_loaded = loaded_data.get("calibration", {})
-        self.DataHandling.calibration = DataHandling.dict_to_calibration(calibration_loaded)
+        self.DataHandling.calibration = self.DataHandling.dict_to_calibration(calibration_loaded)
 
         LUT_FilePath = self.DataHandling.calibration['LUT_FilePath']
         self.devices['SLM'].load_LUT(LUT_FilePath)
@@ -1749,7 +1780,7 @@ class UpdateWorker(QtCore.QThread):
                 for param in self.devices[devices].parameter_dict.keys():
                     if param in self.read_only:
                         self.updated_param[param] = self.devices[devices].parameter_dict[param]
-                self.new_parameter.emit(self.updated_param)
+            self.new_parameter.emit(self.updated_param)
             time.sleep(self.update_interval)
 
 class DetachedTabWindow(QtWidgets.QMainWindow):

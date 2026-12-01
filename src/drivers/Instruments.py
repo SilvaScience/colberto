@@ -314,7 +314,16 @@ def load_instruments():
         devices['Powermeter'] = ThorlabsPM100D
         logger.info('%s Powermeter connected' % datetime.datetime.now())
     except Exception as e:
-        logger.warning(f'Demo failed: {e}')
+        logger.warning(f'Powermeter failed: {e}')
+
+    ### only needed for BF
+    try:
+        from drivers.Bigfoot import Bigfoot
+        Bigfoot = Bigfoot()
+        devices['Bigfoot'] = Bigfoot
+        logger.info('%s Bigfoot connected' % datetime.datetime.now())
+    except Exception as e:
+        logger.warning(f'Bigfoot failed: {e}')
 
     # Return both — object dicts only
     return devices, spectrometers

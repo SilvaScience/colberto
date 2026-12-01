@@ -176,3 +176,125 @@ class BackgroundMeasurement(QtCore.QThread):
     def stop(self):
         self.terminate = True
         print(time.strftime('%H:%M:%S') + ' Request Stop')
+
+### Only needed for BF
+class DelayStageMeasurement(QtCore.QThread):
+    sendSpectrum = QtCore.pyqtSignal(np.ndarray, np.ndarray)  # Final averaged image (e.g., A_opt)
+    sendProgress = QtCore.pyqtSignal(float)
+    sendSave = QtCore.pyqtSignal(str, str)
+    sendParameter = QtCore.pyqtSignal(str, float)
+
+    def __init__(self, devices, delay_stage_scan_lineEdit,t_axis_value):
+        super(DelayStageMeasurement, self).__init__()
+        self.spectrometer = devices['spectrometer']
+        self.wls = []  # preallocate wls array
+        self.spec = []  # preallocate spec array
+        line_components = [float(x) for x in re.split(':', delay_stage_scan_lineEdit)]
+        self.delay_stage_scan_array =  np.arange(line_components[0], line_components[2] + line_components[1], line_components[1])
+        if t_axis_value ==1:
+            self.scan_axis = 'tau'
+        elif t_axis_value ==2:
+            self.scan_axis = 'T_pop'
+        elif t_axis_value ==3:
+            self.scan_axis = 't'
+        elif t_axis_value ==4:
+            self.scan_axis = 'target_position'
+        elif t_axis_value == 5:
+            self.scan_axis = 'TB_target_delay'
+        print(f'Measure delay stage scan at axis {self.scan_axis} following delays:', self.delay_stage_scan_array)
+        self.terminate = False
+
+    def run(self):
+        self.wls = np.array(self.spectrometer.get_wavelength())
+        for i,t_value in enumerate(self.delay_stage_scan_array):
+            if not self.terminate:  # check whether stopping measurement is called
+                self.sendProgress.emit(i/len(self.delay_stage_scan_array)*100)
+                self.sendParameter.emit(self.scan_axis, t_value)
+                #time.sleep(0.5) # no feedback on when SCMP is set.
+                self.spec = np.array(self.spectrometer.get_intensities())
+                self.sendSpectrum.emit(self.wls, self.spec)
+                print(time.strftime('%H:%M:%S') + f' Spectrum acquired for {self.scan_axis}= {t_value} fs')
+
+        self.sendProgress.emit(100)
+        print(time.strftime('%H:%M:%S') + ' Finished')
+        return
+
+    def stop(self):
+        self.terminate = True
+        print(time.strftime('%H:%M:%S') + ' Request Stop')
+
+# Only needed for NOPA stability tracking Measurement to acquire spectra according to a time array defined by the user.
+class TimeDependentMeasurement(QtCore.QThread):
+    # set used signal types, destination is set in main script
+    sendProgress = QtCore.pyqtSignal(float)
+    sendParameter = QtCore.pyqtSignal(str, float)
+    sendSpectrum = QtCore.pyqtSignal(np.ndarray, np.ndarray)
+
+    def __init__(self, devices, parameter, timedep_lineEdit):
+        super(TimeDependentMeasurement, self).__init__()
+        self.spectrometer = devices['spectrometer']
+        self.wls = []
+        self.spec = []
+        self.terminate = False
+        self.t_curr_step = 0
+        self.t0 = 0
+        self.kinetic_interval = self.change_kinetic_interval(timedep_lineEdit)
+        try:  # extract max time of measurement series to calculate progress
+            self.max_time = float(re.findall('[0-9]+[.]', self.kinetic_interval[-1])[0])
+        except:
+            try:
+                self.max_time = float(re.findall('[0-9]+[.]', self.kinetic_interval[-2])[0])
+            except:
+                self.max_time = float(self.kinetic_interval[-1][0])
+
+    def run(self):
+        print(time.strftime('%H:%M:%S') + 'Run Time Dependent Measurement')
+        if hasattr(self.spectrometer, 'shutter'):
+            self.spectrometer.start_acquisition()
+        if not self.terminate:
+            # get wls and start time
+            self.wls = np.array(self.spectrometer.get_wavelength())
+            self.t0 = time.time()
+
+            # get commands from kinetic_interval
+            for k in self.kinetic_interval:
+                if not self.terminate:
+                    for j in k:
+                        if not self.terminate:
+                            self.t_curr_step = j
+                            self.spec = np.array(self.spectrometer.get_intensities())
+                            self.sendSpectrum.emit(self.wls, self.spec)
+                            self.sendProgress.emit(j / self.max_time * 100)
+                            t3 = time.time()
+                            wait_time = self.t0 + self.t_curr_step - t3
+
+                            if wait_time > 0:
+                                time.sleep(wait_time)
+                            else:
+                                print('Waiting time negative:' + str(wait_time))
+                    else:
+                        print('Unknown instance in kinetic interval')
+        if hasattr(self.spectrometer, 'shutter'):
+            self.spectrometer.stop_acquisition()
+        self.sendProgress.emit(100)
+        self.spectrometer.probe_trigger = False
+        print(time.strftime('%H:%M:%S') + ' Finished')
+        return
+
+    def change_kinetic_interval(self,timedep_lineEdit):
+        # generate timing array for time resolved measurement
+        try:
+            kinetic_interval = []
+            txt = timedep_lineEdit
+            for s in re.split(' ', txt):
+                numbers = re.split(':', s)
+                kinetic_interval.append(np.linspace(float(numbers[0]), float(numbers[2]), int(numbers[1])))
+            print('Kinetic Interval: ' + str(kinetic_interval))
+        except:
+            kinetic_interval = 0
+            print('Lecture of kinetic interval failed')
+        return kinetic_interval
+
+    def stop(self):
+        self.terminate = True
+        print(time.strftime('%H:%M:%S') + ' Request Stop')
