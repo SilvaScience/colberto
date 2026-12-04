@@ -200,7 +200,7 @@ class Pixis(QtCore.QThread):
         self.roi_y0=y0
         self.roi_height=height
         self.roi_binning=binning
-        roi=self.worker.set_roi_parameters(y0, height, binning=binning, restart=True)
+        roi=self.worker.set_roi_parameters(y0, height, binning=binning)
         return roi
 
     def set_binned_roi(self, y0, height):
