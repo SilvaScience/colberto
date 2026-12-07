@@ -382,7 +382,7 @@ class Generate_LUT_PhasetoGreyscale(QtCore.QThread):
             #print(time.strftime('%H:%M:%S') + ' Request Stop')
 
 
-        def dataprocessing():
+        def dataprocessing(self):
             "the function need to extract the good 1D spectra, to do the fit. "
             greyscale_vals= 0
             intensity_vals=0

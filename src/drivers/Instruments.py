@@ -306,7 +306,7 @@ def load_instruments():
         devices['Arduino'] = Arduino
         logger.info('%s Arduino connected' % datetime.datetime.now())
     except Exception as e:
-        logger.warning(f'Demo failed: {e}')
+        logger.warning(f'Arduino failed: {e}')
 
     try:
         from drivers.ThorlabsPM100D import ThorlabsPM100D

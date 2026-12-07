@@ -399,6 +399,7 @@ class Beam:
         if self.phaseGratingPeriod is None:
             return phaseStripesImage
         numberVerticalPixels=self.SLMHeight
+        print('numberVerticalPixels=',numberVerticalPixels)
         phaseProfile=self.get_sampledCurrentPhase(mode='absolute')
         for i,phase in enumerate(phaseProfile):
             phaseStripesImage[:,i]=self.generate_1Dstripes(self.get_gratingAmplitude(),self.get_gratingPeriod(),phase,num=numberVerticalPixels)
@@ -429,8 +430,8 @@ class Beam:
             phaseGratingImage=phaseGratingImage*self.mask
         return phaseGratingImage 
     
-    @staticmethod 
-    def generate_1Dstripes(amplitude,period,phase,num):
+    #@staticmethod
+    def generate_1Dstripes(self,amplitude,period,phase,num):
         '''
             Generates a stripes pattern for Diffraction-based spatiotemporal pulse shaping
             input:
@@ -439,9 +440,16 @@ class Beam:
                 phase: phase to be imparted on the diffracted beam (see eq. 13 of Turner et al. Rev. Sci. Instr. 2011)
                 num: the number of pixels in the sawtooth pattern  
         '''
-        indices=np.arange(num)
-        offset=phase/(2*pi)*period
-        stripes = (square(2 * np.pi * (indices - offset) / period) + 1) / 2
+        #indices=np.arange(num) # old code from Simon Daneau. Simplifed and more robust below changed by DT.
+        #offset=phase/(2*pi)*period
+        #stripes = (square(2 * np.pi * (indices - offset) / period) + 1) / 2
+
+        half_period = period // 2
+        stripe_number = self.SLMHeight // half_period
+        stripes = np.zeros(self.SLMHeight)
+        for i in range(stripe_number):
+            stripes[2 * half_period * i:2 * half_period * i + half_period] = 1
+
         y = stripes * amplitude * 2 * np.pi
         return y
     

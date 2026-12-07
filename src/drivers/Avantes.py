@@ -1,5 +1,3 @@
-
-
 # -*- coding: utf-8 -*-
 """
 Created on Tue Jan  28 15:26:53 2025
@@ -26,10 +24,9 @@ from src.drivers.AvantesController import AvantesController
 
 
 class Avantes(QtCore.QThread):
-
     name = 'Spectrometer'
-    
-    def __init__(self, port = None):
+
+    def __init__(self, port=None):
         super(Avantes, self).__init__()
 
         # initialize spectrometer
@@ -38,13 +35,12 @@ class Avantes(QtCore.QThread):
         self.wavelength = self.AC.wavelengths[:-2]
         self.AC.set_default_config()
 
-
         # initialize  spectrometerWorker
-        #self.spectrometer = SpectrometerWorker(self.AC)
-        #self.spectrometer.sendSpectrum.connect(self.update_spectrum) # connect where signals of worker go to.
-        #self.spectrometer.start()
-        #self.wavelength = self.spectrometer.wavelengths # get property from Worker
-        self.spec_length = len(self.wavelength)# get property from Worker
+        # self.spectrometer = SpectrometerWorker(self.AC)
+        # self.spectrometer.sendSpectrum.connect(self.update_spectrum) # connect where signals of worker go to.
+        # self.spectrometer.start()
+        # self.wavelength = self.spectrometer.wavelengths # get property from Worker
+        self.spec_length = len(self.wavelength)  # get property from Worker
 
         # Parameters. Defines parameters that are required for by the interface
         self.avg_scan = 1
@@ -52,9 +48,11 @@ class Avantes(QtCore.QThread):
         self.int_time = 500
         self.binned_spec = np.zeros(self.spec_length)
         self.new_spectrum = False
+        self.correct_bg_checkbox = False
 
         # setting up variables, open array
         self.spectrum = np.array([])
+        self.bg_spectrum = np.zeros(self.spec_length)
 
         # set parameter dict
         self.parameter_dict = defaultdict()
@@ -79,6 +77,10 @@ class Avantes(QtCore.QThread):
         for key in self.parameter_display_dict.keys():
             self.parameter_dict[key] = self.parameter_display_dict[key]['val']
 
+        # add device setting functions (will appear in taskbar of main GUI)
+        self.device_setting_function = dict()
+        self.device_setting_function['acquire_bg'] = ('Action', self.acquire_background)
+        self.device_setting_function['correct_bg'] = ('Checkbox', self.correct_bg_checkbox_toggle)
 
     def set_parameter(self, parameter, value):
         """REQUIRED. This function defines how changes in the parameter tree are handled.
@@ -123,12 +125,16 @@ class Avantes(QtCore.QThread):
             self.AC.set_default_config()
             self.AC.set_integration_time(self.int_time)
             spectrum = self.AC.grab_spectrum()[0][:-2]
-        return self.do_binning(spectrum)
+        if self.correct_bg_checkbox:
+            final_spec = self.do_binning(spectrum) - self.bg_spectrum
+        else:
+            final_spec = self.do_binning(spectrum)
+        return final_spec
 
     def do_binning(self, spectrum):
         """ Manual binning of the spectra. Some cameras might allow to readout pixel together to increase
         signal-to-noise at the cost of lower resolution. """
-        #print(spectrum)
+        # print(spectrum)
         for i in range(self.spec_length):
             if i > self.spec_length - self.binning:
                 self.binned_spec[i] = np.sum(spectrum[self.spec_length - self.binning:self.spec_length])
@@ -136,4 +142,23 @@ class Avantes(QtCore.QThread):
                 self.binned_spec[i] = np.sum(spectrum[0:i])
             else:
                 self.binned_spec[i] = np.sum(spectrum[i - self.binning + 1:i + self.binning])
-        return self.binned_spec/(2 * (self.binning - 1) + 1)/self.avg_scan
+        return self.binned_spec / (2 * (self.binning - 1) + 1) / self.avg_scan
+
+    def acquire_background(self):
+        """Acquires background to be subtracted directly after acquisition. """
+        print(time.strftime('%H:%M:%S') + ' Avantes: Acquiring background.')
+        temp_bg_correction = self.correct_bg_checkbox
+        self.correct_bg_checkbox = False
+        self.bg_spectrum = np.zeros(len(self.wavelength))
+        for i in range(6):
+            self.bg_spectrum = self.bg_spectrum + self.get_intensities()
+        self.bg_spectrum = self.bg_spectrum / 6
+        self.correct_bg_checkbox = temp_bg_correction
+        print(time.strftime('%H:%M:%S') + ' Avantes: Background acquired.')
+
+    def correct_bg_checkbox_toggle(self, checked):
+        """Changes background correction in get_intensities"""
+        if self.correct_bg_checkbox:
+            self.correct_bg_checkbox = False
+        else:
+            self.correct_bg_checkbox = True
