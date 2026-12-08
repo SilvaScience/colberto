@@ -40,4 +40,15 @@ Controlling the SLM involves three parts:
     - The display on the SLM is changed by feeding an image to [write_image](\ref SLM.Slm#write_image). This will eventually trigger the update_image_from_array"()" which will update the internal GUI display of the image in the SLM tab.
         - By default, this method expects a float-64 image with numbers between 0 and 2*pi. However, a raw uint8 image can be provided and will be correctly displayed if the `imagetype` argument is set to `'raw'` instead of `'phase'`.
 
+## Synchronisation, waiting and locked GUI
+To synchronize other operations with the display of an image by the SLM, a `ready` signal is sent from the driver all the up to the SLM instantiation and through the workers.
+When an image is sent to the SLM to be displayed, all classes and workers along the signal chain have a `phaseShown` attribute flipped to `False` starting from the driver running in the SLMWorker thread.
+This value is relayed through the signal chain by emitting it through the `ready` signal.
+The SLM driver running in the SLMWorker thens send the image to be displayed, sleeps for 60ms and then flips the `phaseShown` attributes of the signal chain to `True` by sending it through the `ready` signal.
+
+When writing an image to the SLM using `SLM.write_image()` the thread from which this was called will be frozen until the image is applied.
+This is great for Measurement runs that need tight synchronization but will freeze the main GUI.
+You can override this by adding the `wait = False` flag to this call. 
+This flag must be set when calling the SLM from the main GUI thread or when it is busy doing something else (e.g. Loading its LUT file at startup).
+
 

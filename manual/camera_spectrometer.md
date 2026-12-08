@@ -53,3 +53,7 @@ Cameras are also initiated in the same way with dictionnaries specific to each d
 ## Calibration
 
 Calibrations are done following a standard procedure using the Jupyter notebook found in `/src/compute/example_spectrometer calibration_notebook.ipynb`. If it is the first time you are calibrating the spectrometer or are unsure how to use the notebook, refer to [our introductory tutorial](calibrations/spectrograph_calibration.mb).
+
+## Synchronization 
+
+Much like the [SLM is synchronized](/manual/slm_meadowlark.md#synchronisation-waiting-and-locked-gui) with other instruments by locking the thread with a waiting loop, the Pixis camera has a loop to wait for the last requested acquisition to be completed before the thread is unlocked. This is implemented in the `get_intensities()` method of the `Pixis` class.
