@@ -327,9 +327,9 @@ class CameraWorker(QtCore.QThread):
                         latest_image = self.camera.read_newest_image()# read_newest_image() returns None when nothing arrived before the deadline above.
                     self.camera.stop_acquisition()
                     if frame == 0:
-                        image = latest_image
+                        image = latest_image.astype(float)
                     else:
-                        image = image + latest_image
+                        image = image + latest_image.astype(float)
                     frame =  frame + 1
                 image=image/frame
                 if isinstance(image, np.ndarray):
