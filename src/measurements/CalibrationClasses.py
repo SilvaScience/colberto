@@ -432,6 +432,14 @@ class ChirpCalibrationMeasurement(QtCore.QThread):
         self.send_chirp_calibration_data.emit(('chirp_calibration_raw_data_beam_'+self.beam_name,self.Chirp_calibration_data))
         self.sendProgress.emit(100)
         self.stop()
+
+        # Reset current GDD to zero at the end of the chirp scan
+        self.coeffs = np.array([0, 0, 0])
+        self.beam.set_currentPhase(P(self.coeffs), mode='relative', unit='fs')
+        self.send_beam.emit((self.beam_name, self.beam))
+        image_output = self.beam.makeGrating()
+        self.SLM.write_image(image_output)
+
         print('Temporal Calibration Measurement '+time.strftime('%H:%M:%S') + ' Finished')
         #np.savetxt('chirp.txt', self.chirp)
         #np.savetxt('wls.txt', self.wls)
