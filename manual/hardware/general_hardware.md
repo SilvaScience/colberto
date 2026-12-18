@@ -16,3 +16,8 @@ A 1 in wide groove allows for BA1S to slide in and out of the rotation center. W
 
 To mount the CVI 1200-20 on the XRN25 stage, a part can be printed that fits both screws patterns. This part is found in `adapter_cvi1200_20_to_XRn25.FCStd` and `adapter_cvi1200_20_to_XRn25.stl`
 
+To mount any optics compatibles that can screw into 8-32 taps, parts were designed to either
+- mount them on a [CH1530](https://www.thorlabs.com/item/CH1530) so that they can be fixed on 1.5in pillars. CAD in `adapter_1p5inpost.FCStd` and STL in `adapter_1p5inpost.stl`
+- mount them on a 2'' pillar. CAD in `adapter_2inpost.FCStd` and STL in `adapter_2inpost.stl`
+The large hexagonal slots are for 1/4-20 nuts or 8-32 nuts. Smaller hexagons are drill holes for the screw. 
+
